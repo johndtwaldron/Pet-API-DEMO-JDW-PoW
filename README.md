@@ -12,3 +12,10 @@ python -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
 pytest tests/unit -q                # fast, mocked
 pytest tests/external -q -m external  # hits the real Petstore
+
+---
+
+From this website: https://petstore.swagger.io#/pet/updatePetWithForm
+
+this is a basis for me to do more live coding challenges of testing around APIs
+

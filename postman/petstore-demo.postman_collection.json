@@ -1,0 +1,144 @@
+{
+  "info": {
+    "name": "Petstore Demo — CRUD (/pet/{id}) with form update",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "petstore-demo-jdw"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "exec": [
+          "if (!pm.environment.get('baseUrl')) pm.environment.set('baseUrl', 'https://petstore.swagger.io/v2');",
+          "if (!pm.environment.get('petId')) pm.environment.set('petId', String(Date.now() % 2147483647));",
+          "if (!pm.environment.get('petName')) pm.environment.set('petName', 'sam');",
+          "if (!pm.environment.get('status')) pm.environment.set('status', 'available');"
+        ],
+        "type": "text/javascript"
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "CRUD flow",
+      "item": [
+        {
+          "name": "Create",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": {{petId}},\n  \"name\": \"{{petName}}\",\n  \"photoUrls\": [\"x\"],\n  \"status\": \"{{status}}\"\n}"
+            },
+            "url": "{{baseUrl}}/pet"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Create 200', function(){ pm.expect(pm.response.code).to.eql(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update (form)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/x-www-form-urlencoded" }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "name", "value": "{{petName}}-updated", "type": "text" },
+                { "key": "status", "value": "sold", "type": "text" }
+              ]
+            },
+            "url": "{{baseUrl}}/pet/{{petId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Update form 200', function(){ pm.expect(pm.response.code).to.eql(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get verify",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/pet/{{petId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 404) {",
+                  "  postman.setNextRequest('Get verify retry');",
+                  "} else {",
+                  "  pm.test('GET 200', function(){ pm.expect(pm.response.code).to.eql(200); });",
+                  "  postman.setNextRequest('Delete');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get verify retry",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/pet/{{petId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('GET eventually 200', function(){ pm.expect(pm.response.code).to.eql(200); });",
+                  "postman.setNextRequest('Delete');"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/pet/{{petId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Delete 200 or 404 (best-effort cleanup)', function(){",
+                  "  pm.expect([200,404]).to.include(pm.response.code);",
+                  "});",
+                  "postman.setNextRequest(null);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
